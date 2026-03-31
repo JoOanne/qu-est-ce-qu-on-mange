@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Assistant recettes — local, sans compte." />
+  <meta name="theme-color" content="#2f6f4f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Quoi manger ?" />
+  <title>Qu’est-ce qu’on mange ? — Assistant recettes</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-header app-header--compact">
+      <h1>Qu’est-ce qu’on mange ?</h1>
+      <p class="tagline">Une idée rapide pour cuisiner.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections de l’application">
+      <button type="button" class="tab-btn tab-btn--main" role="tab" id="tab-recipes" aria-selected="true" aria-controls="panel-recipes">
+        Recettes
+      </button>
+      <button type="button" class="tab-btn tab-btn--main" role="tab" id="tab-basket" aria-selected="false" aria-controls="panel-basket">
+        Panier légumes
+      </button>
+      <button type="button" class="tab-btn tab-btn--main" role="tab" id="tab-shop" aria-selected="false" aria-controls="panel-shop">
+        Liste de courses
+      </button>
+    </nav>
+
+    <div id="panel-recipes" class="panel panel-recipes" role="tabpanel" aria-labelledby="tab-recipes">
+      <div class="recipes-layout">
+        <div class="recipes-layout__main">
+          <section class="catalog-section catalog-section--hero" aria-labelledby="catalog-title">
+            <div class="catalog-toolbar catalog-toolbar--tight">
+              <h2 id="catalog-title">Tes recettes</h2>
+              <div class="catalog-toolbar__actions">
+                <button type="button" class="btn btn-primary btn--compact" id="btn-new-recipe">Nouvelle recette</button>
+              </div>
+            </div>
+            <div class="field catalog-search catalog-search--inline">
+              <label for="recipe-search" class="visually-hidden">Rechercher une recette</label>
+              <input type="search" id="recipe-search" placeholder="Rechercher…" autocomplete="off" />
+            </div>
+            <p id="recipes-empty" class="empty-hint">Aucune recette. Ajoute-en une avec le bouton ci-dessus.</p>
+            <p id="recipes-no-results" class="empty-hint" hidden>Aucune recette correspondante. À toi d’improviser 👀</p>
+            <div id="recipes-list" class="recipes-grid" hidden></div>
+          </section>
+        </div>
+
+        <aside class="recipes-layout__side side-panel" aria-label="Idées, sélection courses et mes données">
+          <section class="idea-block idea-block--compact idea-block--side" aria-labelledby="idea-title">
+            <h2 id="idea-title" class="idea-block__title">Besoin d’une idée ?</h2>
+            <div class="idea-actions idea-actions--compact idea-actions--pair" role="group" aria-label="Suggestions de recettes">
+              <button type="button" class="btn btn-quiet btn--compact" id="btn-idea-fav">Favoris</button>
+              <button type="button" class="btn btn-quiet btn-quiet--warm btn--compact" id="btn-idea-surprise">Surprends-moi</button>
+            </div>
+            <p id="idea-feedback" class="idea-feedback idea-feedback--inline" role="status" aria-live="polite"></p>
+          </section>
+
+          <div id="shopping-selection-bar" class="shopping-selection-bar shopping-selection-bar--compact shopping-selection-bar--side" hidden>
+            <div class="shopping-selection-bar__inner shopping-selection-bar__inner--stacked">
+              <div class="shopping-selection-bar__text">
+                <span class="shopping-selection-bar__label">Ta sélection</span>
+                <span id="shopping-count-label" class="shopping-selection-bar__count">Aucune recette sélectionnée</span>
+              </div>
+              <div class="shopping-selection-bar__actions" role="group" aria-label="Liste de courses">
+                <button type="button" class="btn btn-primary btn--compact" id="btn-generate-from-bar">Générer ma liste</button>
+                <button
+                  type="button"
+                  class="btn btn-quiet btn--compact shopping-selection-bar__btn-clear"
+                  id="btn-clear-shopping-selection"
+                  aria-label="Vider la sélection"
+                  title="Vider la sélection"
+                >
+                  <svg class="shopping-selection-bar__clear-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <section class="save-panel" aria-labelledby="mes-donnees-section-title">
+            <h2 id="mes-donnees-section-title" class="save-panel__title">Mes données</h2>
+            <div class="data-panel">
+              <div class="data-section-label">Sur cet appareil</div>
+              <p id="save-status" class="data-status" role="status" aria-live="polite"></p>
+              <p id="save-meta" class="data-date"></p>
+
+              <div class="data-section-label">Export</div>
+              <p id="export-status" class="data-status" role="status" aria-live="polite"></p>
+              <p id="export-meta" class="data-date"></p>
+
+              <div class="data-actions" role="group" aria-label="Transfert vers un autre appareil ou fichier">
+                <a href="#" class="data-link data-link--export" id="btn-export-app-data" role="button" title="Télécharger une copie JSON (autre appareil ou archive)">Exporter</a><span class="data-actions__sep" aria-hidden="true"> · </span><a href="#" class="data-link data-link--import" id="btn-import-app-data" role="button" title="Appliquer ici un fichier exporté sur un autre appareil">Importer</a>
+              </div>
+            </div>
+            <input type="file" id="app-data-import-file" accept="application/json,.json" hidden />
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div id="panel-basket" class="panel" role="tabpanel" aria-labelledby="tab-basket-title" hidden>
+      <section class="basket-section catalog-section catalog-section--hero" aria-labelledby="tab-basket-title">
+        <div class="basket-layout">
+          <div class="basket-layout__left basket-layout__col">
+            <h2 id="tab-basket-title">Panier légumes</h2>
+
+            <div class="basket-block basket-block--actions">
+              <p id="basket-month-hint" class="season-hint" aria-live="polite"></p>
+              <div class="basket-actions basket-actions--primary">
+                <button type="button" class="btn btn-primary btn--compact" id="btn-generate-basket">Générer un panier</button>
+                <button type="button" class="btn btn-secondary btn--compact" id="btn-regenerate-basket" disabled>Autre idée</button>
+                <button type="button" class="btn btn-quiet btn-shop-tile btn-shop-tile--basket" id="btn-add-basket-to-shop" disabled aria-label="Ajouter à ma liste">Ajouter à ma liste</button>
+              </div>
+              <div class="vegetables-section">
+                <div class="section-title" id="vegetable-section-title">Mes légumes</div>
+                <div class="vegetables-list" role="region" aria-label="Mes légumes — catalogue personnel">
+                  <div id="vegetable-catalog-local-wrap" class="vegetable-catalog-local-wrap" hidden>
+                    <ul id="vegetable-catalog-local-list" class="vegetable-catalog-local-list" aria-label="Légumes ajoutés au catalogue"></ul>
+                  </div>
+                </div>
+                <button type="button" class="add-veg-btn" id="btn-basket-add-custom-veg">
+                  + Ajouter un légume
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="basket-layout__right basket-layout__col basket-layout__col--right">
+            <div id="basket-empty-placeholder" class="basket-placeholder">
+              <div class="empty-state">
+                <p class="empty-state__text">🌱 Génère un panier pour commencer</p>
+                <p class="empty-state-sub">Tu peux ajuster ensuite</p>
+              </div>
+            </div>
+            <div id="basket-output" class="basket-output" hidden></div>
+            <div id="basket-recipes-hint" class="basket-recipes-hint" hidden></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-shop" class="panel" role="tabpanel" aria-labelledby="tab-shop" hidden>
+      <section class="shop-panel-section shop-panel-section--minimal" aria-labelledby="shop-title">
+        <h2 id="shop-title">Liste de courses</h2>
+        <p class="shop-panel-intro shop-hint-minimal">
+          La <strong>liste affichée</strong> vient des ingrédients fusionnés. Elle est indépendante de la
+          <strong>sélection de recettes</strong> (onglet Recettes).
+        </p>
+        <p id="shop-empty-hint" class="shop-hint-minimal">Génère ta liste depuis l’onglet Recettes avec « Générer ma liste ».</p>
+        <div id="shopping-placeholder" class="msg"></div>
+        <div id="shopping-result" class="shopping-output" hidden></div>
+        <div class="shop-copy-row">
+          <button type="button" class="btn btn-quiet" id="btn-clear-shopping-display" disabled>Effacer la liste affichée</button>
+          <button type="button" class="btn btn-quiet" id="btn-copy" disabled>Copier la liste</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <dialog id="basket-custom-veg-dialog" class="recipe-form-dialog basket-custom-veg-dialog" aria-labelledby="basket-custom-veg-title">
+    <div class="recipe-form-dialog__inner">
+      <div class="recipe-form-section recipe-form-section--modal">
+        <div class="recipe-form-section__head">
+          <h2 id="basket-custom-veg-title">Ajouter un légume au catalogue</h2>
+        </div>
+        <form id="basket-custom-veg-form" novalidate>
+          <div class="recipe-form-block">
+            <p class="form-block-title">Infos</p>
+            <div class="field">
+              <label for="custom-veg-name">Nom</label>
+              <input type="text" id="custom-veg-name" name="name" required autocomplete="off" placeholder="Ex. Morilles" />
+            </div>
+            <div class="field">
+              <label for="custom-veg-family">Famille</label>
+              <select id="custom-veg-family" name="family" required></select>
+            </div>
+            <div id="custom-veg-family-new-wrap" class="field" hidden>
+              <label for="custom-veg-family-new">Nom de la nouvelle famille</label>
+              <input type="text" id="custom-veg-family-new" name="familyNew" autocomplete="off" placeholder="ex. morilles" />
+            </div>
+            <div class="field">
+              <label for="custom-veg-category">Catégorie</label>
+              <select id="custom-veg-category" name="category" required>
+                <option value="base">Polyvalent</option>
+                <option value="leaf">Feuille</option>
+                <option value="crucifer">Crucifère</option>
+                <option value="root">Racine</option>
+                <option value="discovery">Saison / découverte</option>
+              </select>
+            </div>
+          </div>
+          <div class="recipe-form-block">
+            <p class="form-block-title">Panier</p>
+            <fieldset class="veg-months-fieldset">
+              <legend class="veg-months-legend">Mois de saison</legend>
+              <p class="veg-months-hint">Coche les mois de disponibilité. Si aucun mois n’est coché, le légume est considéré disponible toute l’année.</p>
+              <div class="veg-months-grid" role="group" aria-label="Mois de saison">
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-1" value="1" /><span class="veg-month-chip__txt">janv.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-2" value="2" /><span class="veg-month-chip__txt">févr.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-3" value="3" /><span class="veg-month-chip__txt">mars</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-4" value="4" /><span class="veg-month-chip__txt">avr.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-5" value="5" /><span class="veg-month-chip__txt">mai</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-6" value="6" /><span class="veg-month-chip__txt">juin</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-7" value="7" /><span class="veg-month-chip__txt">juil.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-8" value="8" /><span class="veg-month-chip__txt">août</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-9" value="9" /><span class="veg-month-chip__txt">sept.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-10" value="10" /><span class="veg-month-chip__txt">oct.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-11" value="11" /><span class="veg-month-chip__txt">nov.</span></label>
+                <label class="veg-month-chip"><input type="checkbox" id="custom-veg-month-12" value="12" /><span class="veg-month-chip__txt">déc.</span></label>
+              </div>
+            </fieldset>
+            <div class="field-row field-row--veg-custom">
+              <div class="field field--veg-custom-col">
+                <div class="field__label-slot">
+                  <label for="custom-veg-grams">Poids moyen indicatif (g) <span class="optional">(facultatif)</span></label>
+                </div>
+                <input type="number" id="custom-veg-grams" name="grams" min="50" max="2000" step="25" placeholder="250" />
+              </div>
+              <div class="field field--veg-custom-col">
+                <div class="field__label-slot">
+                  <label for="custom-veg-unit">Unité d’achat</label>
+                </div>
+                <select id="custom-veg-unit" name="unitKey" required>
+                  <option value="pi">1 pièce</option>
+                  <option value="botte">1 botte</option>
+                  <option value="sachet">1 sachet</option>
+                  <option value="filet">1 filet</option>
+                  <option value="barq">1 barquette</option>
+                  <option value="grappe">1 grappe</option>
+                  <option value="tete">1 tête</option>
+                  <option value="demi_tete">½ tête</option>
+                  <option value="demi">1 demi</option>
+                  <option value="deux_pi">2 pièces</option>
+                  <option value="deux_tetes">2 têtes</option>
+                  <option value="sous_vide">1 barquette sous vide</option>
+                  <option value="net" selected>Poids net (g)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="recipe-form-block">
+            <p class="form-block-title">Image</p>
+            <div class="field veg-custom-photo-field">
+              <label for="custom-veg-image-input">Photo <span class="optional">(facultatif)</span></label>
+              <input type="file" id="custom-veg-image-input" accept="image/*" class="recipe-photo-input" />
+              <div id="custom-veg-image-preview-wrap" class="recipe-photo-preview-wrap" hidden>
+                <img id="custom-veg-image-preview" class="recipe-photo-preview" alt="" />
+                <button type="button" class="btn btn-quiet btn--compact" id="btn-basket-custom-veg-remove-image">Supprimer</button>
+              </div>
+            </div>
+          </div>
+          <div class="actions recipe-form-actions">
+            <button type="button" class="btn btn-quiet" id="btn-basket-custom-cancel">Annuler</button>
+            <button type="submit" class="btn btn-primary" id="btn-basket-custom-save">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="recipe-form-dialog" class="recipe-form-dialog">
+    <div class="recipe-form-dialog__inner">
+      <section class="recipe-form-section recipe-form-section--modal" aria-labelledby="add-title">
+        <div class="recipe-form-section__head">
+          <h2 id="add-title">Nouvelle recette</h2>
+          <button type="button" class="btn btn-secondary" id="btn-close-recipe-form">Fermer</button>
+        </div>
+
+        <div class="recipe-form-block recipe-form-block--identity">
+          <div class="field">
+            <label for="recipe-name">Nom de la recette</label>
+            <input type="text" id="recipe-name" placeholder="Ex. Pâtes au thon" autocomplete="off" />
+          </div>
+          <div class="field recipe-photo-field">
+            <label for="recipe-photo-input">Photo <span class="optional">(facultatif)</span></label>
+            <input type="file" id="recipe-photo-input" accept="image/*" class="recipe-photo-input" />
+            <div id="recipe-photo-preview-wrap" class="recipe-photo-preview-wrap" hidden>
+              <img id="recipe-photo-preview" class="recipe-photo-preview" alt="" />
+              <button type="button" class="btn btn-quiet btn--compact" id="btn-remove-recipe-photo">Supprimer la photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-form-block recipe-form-block--meta">
+          <div class="field-row">
+            <div class="field">
+              <label for="recipe-category">Catégorie <span class="optional">(facultatif)</span></label>
+              <input type="text" id="recipe-category" placeholder="Ex. Plat, Soupe…" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="recipe-portions">Portions <span class="optional">(facultatif)</span></label>
+              <input type="number" id="recipe-portions" min="1" step="1" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="recipe-prep-time">Préparation (min) <span class="optional">(facultatif)</span></label>
+              <input type="number" id="recipe-prep-time" min="0" step="1" placeholder="—" />
+            </div>
+          </div>
+        </div>
+
+        <div class="recipe-form-block recipe-form-block--steps">
+          <div class="field">
+            <label for="recipe-instructions">Étapes / instructions <span class="optional">(facultatif)</span></label>
+            <textarea id="recipe-instructions" rows="5" placeholder="Les étapes, ligne par ligne si tu peux — ça aide pour les suggestions « facile »."></textarea>
+          </div>
+          <div class="field">
+            <label for="recipe-notes">Notes <span class="optional">(facultatif)</span></label>
+            <textarea id="recipe-notes" rows="3" placeholder="Astuces perso, variantes…"></textarea>
+          </div>
+        </div>
+
+        <div class="recipe-form-block recipe-form-block--ingredients">
+          <p class="form-block-title">Ingrédients</p>
+          <div id="ingredients-container"></div>
+        </div>
+
+        <div class="actions recipe-form-actions">
+          <button type="button" class="btn btn-quiet" id="btn-add-ingredient">+ Ingrédient</button>
+          <button type="button" class="btn btn-primary" id="btn-save-recipe">Enregistrer la recette</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="recipe-detail-dialog" class="recipe-dialog" aria-labelledby="recipe-detail-title">
+    <div class="recipe-dialog__inner">
+      <div class="recipe-dialog__topbar">
+        <button type="button" class="btn btn-quiet" id="recipe-detail-close">Fermer</button>
+      </div>
+      <div id="recipe-detail-body"></div>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-relevant="additions"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
